@@ -276,6 +276,12 @@ window.PRECIOS_ADT = {
       id: "placa-repetidora-cx",
       nombre: "Placa repetidora de kit CX",
       precio: 170560
+    },
+    {
+      id: "sirena-exterior-cx",
+      nombre: "Sirena exterior para CX",
+      precio: 186180,
+      cxOnly: true
     }
   ]
 };
