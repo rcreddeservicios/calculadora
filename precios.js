@@ -235,7 +235,7 @@ window.PRECIOS_ADT = {
     {
       id: "magnetico-cx",
       nombre: "Sensor magnético CX — Magnetico Int Inal Slim p/Cx",
-      precio: 49690
+      precio: 51010
     },
     {
       id: "movimiento-visonic",
