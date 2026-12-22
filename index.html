@@ -414,6 +414,11 @@ function isCameraKit(k = kitNow()) {
   return Boolean(k && ["cam-inteligentes", "cam-inteligente-interior"].includes(k.id));
 }
 
+function isCxSystem(k = kitNow(), region = regionKey()) {
+  if (!k || isCameraKit(k)) return false;
+  return region !== "cordoba" || /\bCX\b/i.test(k.nombre || "");
+}
+
 function renderKits() {
   if (!data || !data.regiones) {
     showDataError();
@@ -442,6 +447,7 @@ function renderKits() {
   }
 
   updatePromoRules();
+  updateAdditionalAvailability();
   refresh();
 }
 
@@ -556,6 +562,7 @@ function extraImagePath(additional) {
 
   if (additional.id === "interior") return "camarainterior.png";
   if (additional.id === "exterior") return "camaraexterior.png";
+  if (additional.id === "sirena-exterior-cx") return "sirenaexterior.png";
 
   if (["movimiento-visonic", "doble-tecnologia-qolsys"].includes(additional.id)) {
     return "sensordemovimientopanel.png";
@@ -585,6 +592,8 @@ function renderExtras() {
     const item = document.createElement("div");
     item.className = "extra";
     item.dataset.extraId = additional.id;
+    item.dataset.cxOnly = String(additional.cxOnly === true);
+    item.hidden = additional.cxOnly === true && !isCxSystem();
 
     const info = document.createElement("div");
     info.className = "extra-info";
@@ -695,6 +704,21 @@ function syncQtyButtons() {
   });
 }
 
+function updateAdditionalAvailability() {
+  const cxAvailable = isCxSystem();
+
+  document.querySelectorAll('#extras .extra[data-cx-only="true"]').forEach(item => {
+    item.hidden = !cxAvailable;
+
+    if (!cxAvailable) {
+      const input = item.querySelector("input[data-id]");
+      if (input) input.value = "0";
+    }
+  });
+
+  syncQtyButtons();
+}
+
 function selectedExtras() {
   if (!data || !Array.isArray(data.adicionales)) return [];
 
@@ -709,7 +733,7 @@ function selectedExtras() {
         subtotal: cantidad * a.precio
       };
     })
-    .filter(a => a.cantidad > 0);
+    .filter(a => a.cantidad > 0 && (!a.cxOnly || isCxSystem()));
 }
 
 /* Composición del kit según región y tipo de central. */
@@ -1594,6 +1618,7 @@ $("region").addEventListener("change", () => {
 $("kit").addEventListener("change", () => {
   markQuoteEdited();
   updatePromoRules();
+  updateAdditionalAvailability();
   refresh();
 });
 
@@ -2179,6 +2204,9 @@ function quantityBeforeMention(text, index) {
 function setExtraQuantity(id, quantity) {
   const input = document.querySelector('#extras input[data-id="' + id + '"]');
   if (!input) return false;
+
+  const additional = (data.adicionales || []).find(item => item.id === id);
+  if (additional && additional.cxOnly && !isCxSystem()) return false;
 
   input.value = clampQty(quantity);
   return true;
